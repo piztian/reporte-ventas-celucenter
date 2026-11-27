@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte PayJoy — Maritza Alvarado</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+    border-bottom: 1px solid #2d3748;
+    padding: 24px 32px;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    color: #718096;
+    margin-top: 4px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #22c55e22;
+    color: #22c55e;
+    border: 1px solid #22c55e44;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+
+  /* TABS */
+  .tabs-nav {
+    display: flex;
+    gap: 2px;
+    background: #1a1f2e;
+    padding: 12px 32px 0;
+    border-bottom: 1px solid #2d3748;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: #718096;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .tab-btn:hover { color: #a0aec0; }
+
+  .tab-btn.active {
+    color: #63b3ed;
+    border-bottom-color: #63b3ed;
+  }
+
+  .tab-content { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  /* CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .kpi {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .kpi .label {
+    font-size: 0.75rem;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .kpi .value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .kpi .sub {
+    font-size: 0.8rem;
+    color: #4a5568;
+    margin-top: 6px;
+  }
+
+  .kpi.green { border-color: #22c55e44; }
+  .kpi.green .value { color: #22c55e; }
+  .kpi.blue { border-color: #63b3ed44; }
+  .kpi.blue .value { color: #63b3ed; }
+  .kpi.yellow { border-color: #f6e05e44; }
+  .kpi.yellow .value { color: #f6e05e; }
+  .kpi.red { border-color: #fc8181aa; }
+  .kpi.red .value { color: #fc8181; }
+
+  /* SECTION */
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #4a5568;
+    margin-bottom: 12px;
+  }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #4a5568;
+    border-bottom: 1px solid #2d3748;
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #1e2533;
+    color: #cbd5e0;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: #1e2533; }
+
+  .table-wrap {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.money { text-align: right; color: #68d391; font-variant-numeric: tabular-nums; }
+  td.bad { color: #fc8181; }
+  td.good { color: #68d391; }
+  td.mid { color: #f6e05e; }
+
+  /* BAR */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #1e2533;
+  }
+
+  .bar-row:last-child { border-bottom: none; }
+
+  .bar-label {
+    width: 90px;
+    font-size: 0.82rem;
+    color: #a0aec0;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: #2d3748;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.6s ease;
+  }
+
+  .bar-val {
+    width: 70px;
+    text-align: right;
+    font-size: 0.82rem;
+    color: #68d391;
+    flex-shrink: 0;
+  }
+
+  .bars-wrap {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  /* TWO COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* PILL TAGS */
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .pill.g { background: #22c55e22; color: #22c55e; border: 1px solid #22c55e44; }
+  .pill.r { background: #fc818122; color: #fc8181; border: 1px solid #fc818144; }
+  .pill.y { background: #f6e05e22; color: #f6e05e; border: 1px solid #f6e05e44; }
+
+  /* INSIGHT BOX */
+  .insight {
+    background: #1e2d1e;
+    border: 1px solid #22c55e44;
+    border-left: 3px solid #22c55e;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    color: #a7f3d0;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  .insight.warn {
+    background: #2d1e1e;
+    border-color: #fc818144;
+    border-left-color: #fc8181;
+    color: #fed7d7;
+  }
+
+  .insight.info {
+    background: #1e2535;
+    border-color: #63b3ed44;
+    border-left-color: #63b3ed;
+    color: #bee3f8;
+  }
+
+  strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CELUCENTER 3 EGT1 — Maritza Alvarado <span class="badge">PayJoy</span></h1>
+  <p>Período analizado: Marzo → Noviembre 2026 &nbsp;·&nbsp; Datos: PayJoy API</p>
+</header>
+
+<nav class="tabs-nav">
+  <button class="tab-btn active" onclick="showTab('resumen')">Resumen general</button>
+  <button class="tab-btn" onclick="showTab('meses')">Meses buenos vs malos</button>
+  <button class="tab-btn" onclick="showTab('dias')">Días de la semana</button>
+  <button class="tab-btn" onclick="showTab('semanas')">Mejores semanas</button>
+  <button class="tab-btn" onclick="showTab('modelos')">Modelos</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 — RESUMEN
+══════════════════════════════════════════════ -->
+<div id="tab-resumen" class="tab-content active">
+
+  <div class="kpi-grid">
+    <div class="kpi green">
+      <div class="label">Total ventas</div>
+      <div class="value">356</div>
+      <div class="sub">Mar – Nov 2026</div>
+    </div>
+    <div class="kpi green">
+      <div class="label">Monto acumulado</div>
+      <div class="value">$1.93M</div>
+      <div class="sub">MXN</div>
+    </div>
+    <div class="kpi blue">
+      <div class="label">Ticket promedio</div>
+      <div class="value">$5,423</div>
+      <div class="sub">por venta</div>
+    </div>
+    <div class="kpi blue">
+      <div class="label">Meses activos</div>
+      <div class="value">8 / 9</div>
+      <div class="sub">mayo fue inactivo</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="label">Días activos</div>
+      <div class="value">46.5%</div>
+      <div class="sub">de los días del período</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="label">Última venta</div>
+      <div class="value" style="font-size:1.2rem">24-Nov-2026</div>
+      <div class="sub">activa ayer</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Mes a mes — historial completo</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mes</th>
+            <th style="text-align:right">Ventas</th>
+            <th style="text-align:right">Monto total</th>
+            <th style="text-align:right">Ticket prom.</th>
+            <th>Clasificación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Marzo 2026</strong></td>
+            <td class="num">112</td>
+            <td class="money">$612,396</td>
+            <td class="num">$5,468</td>
+            <td><span class="pill g">MES BUENO</span></td>
+          </tr>
+          <tr>
+            <td>Abril 2026</td>
+            <td class="num bad">8</td>
+            <td class="money" style="color:#fc8181">$35,797</td>
+            <td class="num">$4,475</td>
+            <td><span class="pill r">MES MALO</span></td>
+          </tr>
+          <tr>
+            <td>Mayo 2026</td>
+            <td class="num bad">0</td>
+            <td class="money" style="color:#fc8181">—</td>
+            <td class="num">—</td>
+            <td><span class="pill r">SIN ACTIVIDAD</span></td>
+          </tr>
+          <tr>
+            <td>Junio 2026</td>
+            <td class="num mid">18</td>
+            <td class="money" style="color:#f6e05e">$97,516</td>
+            <td class="num">$5,417</td>
+            <td><span class="pill y">INTERMEDIO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Julio 2026</strong></td>
+            <td class="num">91</td>
+            <td class="money">$482,640</td>
+            <td class="num">$5,304</td>
+            <td><span class="pill g">MES BUENO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Agosto 2026</strong></td>
+            <td class="num">90</td>
+            <td class="money">$498,094</td>
+            <td class="num">$5,534</td>
+            <td><span class="pill g">MES BUENO</span></td>
+          </tr>
+          <tr>
+            <td>Septiembre 2026</td>
+            <td class="num bad">5</td>
+            <td class="money" style="color:#fc8181">$30,920</td>
+            <td class="num">$6,184</td>
+            <td><span class="pill r">MES MALO</span></td>
+          </tr>
+          <tr>
+            <td>Octubre 2026</td>
+            <td class="num bad">9</td>
+            <td class="money" style="color:#fc8181">$49,484</td>
+            <td class="num">$5,498</td>
+            <td><span class="pill r">MES MALO</span></td>
+          </tr>
+          <tr>
+            <td>Noviembre 2026 *</td>
+            <td class="num mid">23</td>
+            <td class="money" style="color:#f6e05e">$123,909</td>
+            <td class="num">$5,387</td>
+            <td><span class="pill y">INTERMEDIO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:0.75rem; color:#4a5568; margin-top:8px">* Noviembre aún no termina</div>
+  </div>
+
+  <div class="insight info">
+    <strong>Patrón claro:</strong> Cuando está "encendida" genera ~$500k/mes. Los meses malos son un desplome casi total (5–9 ventas). No hay término medio — o está al 100% o casi no vende.
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2 — MESES BUENOS VS MALOS
+══════════════════════════════════════════════ -->
+<div id="tab-meses" class="tab-content">
+
+  <div class="two-col" style="margin-bottom:32px">
+    <div>
+      <div class="section-title">Meses buenos (promedio)</div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div class="kpi green">
+          <div class="label">Ventas/mes</div>
+          <div class="value">98</div>
+        </div>
+        <div class="kpi green">
+          <div class="label">Monto/mes</div>
+          <div class="value" style="font-size:1.3rem">$531K</div>
+        </div>
+        <div class="kpi green">
+          <div class="label">Ventas/semana</div>
+          <div class="value">24</div>
+        </div>
+        <div class="kpi green">
+          <div class="label">Monto/semana</div>
+          <div class="value" style="font-size:1.3rem">$132K</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Meses malos (promedio)</div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div class="kpi red">
+          <div class="label">Ventas/mes</div>
+          <div class="value">5.5</div>
+        </div>
+        <div class="kpi red">
+          <div class="label">Monto/mes</div>
+          <div class="value" style="font-size:1.3rem">$29K</div>
+        </div>
+        <div class="kpi red">
+          <div class="label">Caída vs bueno</div>
+          <div class="value">-94%</div>
+        </div>
+        <div class="kpi red">
+          <div class="label">Meses malos</div>
+          <div class="value">4</div>
+          <div class="sub">abr, may, sep, oct</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Ritmo diario en meses buenos</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mes</th>
+            <th style="text-align:right">Ventas totales</th>
+            <th style="text-align:right">Ventas/día (activos)</th>
+            <th style="text-align:right">Monto/día</th>
+            <th style="text-align:right">Mejor día</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Marzo</strong></td>
+            <td class="num">112</td>
+            <td class="num good">4.0 ventas</td>
+            <td class="money">$21,871</td>
+            <td class="num">10 ventas (día 14)</td>
+          </tr>
+          <tr>
+            <td><strong>Agosto</strong></td>
+            <td class="num">90</td>
+            <td class="num good">3.3 ventas</td>
+            <td class="money">$18,448</td>
+            <td class="num">~7-8 ventas</td>
+          </tr>
+          <tr>
+            <td><strong>Julio</strong></td>
+            <td class="num">91</td>
+            <td class="num good">3.1 ventas</td>
+            <td class="money">$16,643</td>
+            <td class="num">~7-8 ventas</td>
+          </tr>
+          <tr style="background:#1e2535">
+            <td><strong>Promedio meses buenos</strong></td>
+            <td class="num">98</td>
+            <td class="num" style="color:#63b3ed">3.5 ventas</td>
+            <td class="money" style="color:#63b3ed">$18,987</td>
+            <td class="num">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight">
+    <strong>Referencia de comparación:</strong> En sus meses buenos, Maritza vendía en promedio <strong>3.5 equipos por día</strong> generando ~<strong>$19,000 MXN diarios</strong>. En una semana completa: ~24 ventas y ~$132,000 MXN.
+  </div>
+
+  <div class="insight warn" style="margin-top:12px">
+    <strong>Alerta:</strong> Los meses malos (abril, mayo, septiembre, octubre) representan un desplome del 94%. Algo externo afecta su actividad de forma severa e intermitente — no es una caída gradual, es un corte abrupto.
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 3 — DÍAS DE LA SEMANA
+══════════════════════════════════════════════ -->
+<div id="tab-dias" class="tab-content">
+
+  <div class="section">
+    <div class="section-title">Ventas por día de la semana — solo meses buenos (mar, jul, ago)</div>
+    <div class="bars-wrap">
+      <div class="bar-row">
+        <div class="bar-label">Sábado</div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%; background: linear-gradient(90deg,#22c55e,#16a34a)"></div></div>
+        <div class="bar-val">60 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Domingo</div>
+        <div class="bar-track"><div class="bar-fill" style="width:85%; background: linear-gradient(90deg,#22c55e,#16a34a)"></div></div>
+        <div class="bar-val">51 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Martes</div>
+        <div class="bar-track"><div class="bar-fill" style="width:81.7%; background: linear-gradient(90deg,#63b3ed,#3182ce)"></div></div>
+        <div class="bar-val">49 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Lunes</div>
+        <div class="bar-track"><div class="bar-fill" style="width:70%; background: linear-gradient(90deg,#63b3ed,#3182ce)"></div></div>
+        <div class="bar-val">42 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Jueves</div>
+        <div class="bar-track"><div class="bar-fill" style="width:55%; background: linear-gradient(90deg,#f6e05e,#d69e2e)"></div></div>
+        <div class="bar-val">33 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Viernes</div>
+        <div class="bar-track"><div class="bar-fill" style="width:48.3%; background: linear-gradient(90deg,#fc8181,#e53e3e)"></div></div>
+        <div class="bar-val">29 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Miércoles</div>
+        <div class="bar-track"><div class="bar-fill" style="width:48.3%; background: linear-gradient(90deg,#fc8181,#e53e3e)"></div></div>
+        <div class="bar-val">29 ventas</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Consistencia por día</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Día</th>
+            <th style="text-align:right">Ventas totales</th>
+            <th style="text-align:right">Monto total</th>
+            <th style="text-align:right">% del total</th>
+            <th style="text-align:right">Consistencia</th>
+            <th>Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lunes</strong></td>
+            <td class="num">42</td>
+            <td class="money">$225,344</td>
+            <td class="num">14.3%</td>
+            <td class="num good">100%</td>
+            <td><span class="pill g">Nunca falla</span></td>
+          </tr>
+          <tr>
+            <td><strong>Martes</strong></td>
+            <td class="num">49</td>
+            <td class="money">$270,576</td>
+            <td class="num">16.7%</td>
+            <td class="num good">100%</td>
+            <td><span class="pill g">Nunca falla</span></td>
+          </tr>
+          <tr>
+            <td>Miércoles</td>
+            <td class="num">29</td>
+            <td class="money">$158,983</td>
+            <td class="num">9.9%</td>
+            <td class="num mid">85%</td>
+            <td><span class="pill y">Regular</span></td>
+          </tr>
+          <tr>
+            <td>Jueves</td>
+            <td class="num">33</td>
+            <td class="money">$169,417</td>
+            <td class="num">11.3%</td>
+            <td class="num mid">85%</td>
+            <td><span class="pill y">Regular</span></td>
+          </tr>
+          <tr>
+            <td>Viernes</td>
+            <td class="num">29</td>
+            <td class="money">$153,287</td>
+            <td class="num">9.9%</td>
+            <td class="num bad">77%</td>
+            <td><span class="pill r">Inconsistente</span></td>
+          </tr>
+          <tr>
+            <td><strong>Sábado</strong></td>
+            <td class="num">60</td>
+            <td class="money">$314,816</td>
+            <td class="num">20.5%</td>
+            <td class="num">92%</td>
+            <td><span class="pill g">Día fuerte</span></td>
+          </tr>
+          <tr>
+            <td><strong>Domingo</strong></td>
+            <td class="num">51</td>
+            <td class="money">$300,707</td>
+            <td class="num">17.4%</td>
+            <td class="num">93%</td>
+            <td><span class="pill g">Día fuerte</span></td>
+          </tr>
+          <tr style="background:#1e2535">
+            <td colspan="2"><strong>Fin de semana (Sáb + Dom)</strong></td>
+            <td class="money" style="color:#63b3ed">$615,523</td>
+            <td class="num" style="color:#63b3ed">37.9%</td>
+            <td colspan="2" style="color:#63b3ed; padding-left:14px">del total en meses buenos</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight">
+    <strong>Lunes y martes</strong> son sus días más confiables — 100% de semanas con ventas. <strong>Fin de semana</strong> genera el mayor volumen (38% de sus ventas). <strong>Viernes</strong> es su punto más débil — 1 de cada 4 viernes no vende nada.
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 4 — MEJORES SEMANAS
+══════════════════════════════════════════════ -->
+<div id="tab-semanas" class="tab-content">
+
+  <div class="kpi-grid" style="margin-bottom:32px">
+    <div class="kpi green">
+      <div class="label">Mejor semana</div>
+      <div class="value" style="font-size:1.2rem">2–8 Mar</div>
+      <div class="sub">31 ventas · $174,614</div>
+    </div>
+    <div class="kpi blue">
+      <div class="label">Semanas con actividad</div>
+      <div class="value">28</div>
+      <div class="sub">de 40 semanas totales (70%)</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="label">Semanas sin actividad</div>
+      <div class="value">12</div>
+      <div class="sub">30% del período</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Top 5 mejores semanas</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Semana</th>
+            <th>Fechas</th>
+            <th style="text-align:right">Ventas</th>
+            <th style="text-align:right">Monto</th>
+            <th style="text-align:right">Ticket prom.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:#f6e05e; font-weight:700">1</td>
+            <td><strong>W10</strong></td>
+            <td>02 – 08 Mar 2026</td>
+            <td class="num good">31</td>
+            <td class="money">$174,614</td>
+            <td class="num">$5,633</td>
+          </tr>
+          <tr>
+            <td style="color:#f6e05e; font-weight:700">2</td>
+            <td><strong>W11</strong></td>
+            <td>09 – 15 Mar 2026</td>
+            <td class="num good">31</td>
+            <td class="money">$169,169</td>
+            <td class="num">$5,457</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">3</td>
+            <td>W29</td>
+            <td>13 – 19 Jul 2026</td>
+            <td class="num">27</td>
+            <td class="money">$151,531</td>
+            <td class="num">$5,612</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">4</td>
+            <td>W12</td>
+            <td>16 – 22 Mar 2026</td>
+            <td class="num">27</td>
+            <td class="money">$144,314</td>
+            <td class="num">$5,345</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">5</td>
+            <td>W33</td>
+            <td>10 – 16 Ago 2026</td>
+            <td class="num">26</td>
+            <td class="money">$136,935</td>
+            <td class="num">$5,267</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight info">
+    <strong>3 de las 5 mejores semanas fueron en marzo.</strong> Las semanas W10 y W11 (primera quincena de marzo) fueron sus picos absolutos — 31 ventas cada una con 7 días consecutivos sin descanso.
+  </div>
+
+  <div class="section" style="margin-top:24px">
+    <div class="section-title">Consistencia semanal — período completo</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mes</th>
+            <th style="text-align:right">Semanas activas</th>
+            <th style="text-align:right">Semanas inactivas</th>
+            <th style="text-align:right">% actividad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Marzo</strong> <span class="pill g">bueno</span></td>
+            <td class="num good">4 / 4</td>
+            <td class="num">0</td>
+            <td class="num good">100%</td>
+          </tr>
+          <tr>
+            <td>Abril <span class="pill r">malo</span></td>
+            <td class="num mid">3 / 4</td>
+            <td class="num">1</td>
+            <td class="num mid">75%</td>
+          </tr>
+          <tr>
+            <td>Mayo <span class="pill r">malo</span></td>
+            <td class="num bad">0 / 4</td>
+            <td class="num">4</td>
+            <td class="num bad">0%</td>
+          </tr>
+          <tr>
+            <td>Junio <span class="pill y">intermedio</span></td>
+            <td class="num mid">3 / 4</td>
+            <td class="num">1</td>
+            <td class="num mid">75%</td>
+          </tr>
+          <tr>
+            <td><strong>Julio</strong> <span class="pill g">bueno</span></td>
+            <td class="num good">4 / 4</td>
+            <td class="num">0</td>
+            <td class="num good">100%</td>
+          </tr>
+          <tr>
+            <td><strong>Agosto</strong> <span class="pill g">bueno</span></td>
+            <td class="num good">4 / 4</td>
+            <td class="num">0</td>
+            <td class="num good">100%</td>
+          </tr>
+          <tr>
+            <td>Septiembre <span class="pill r">malo</span></td>
+            <td class="num bad">2 / 4</td>
+            <td class="num">2</td>
+            <td class="num bad">50%</td>
+          </tr>
+          <tr>
+            <td>Octubre <span class="pill r">malo</span></td>
+            <td class="num mid">3 / 4</td>
+            <td class="num">1</td>
+            <td class="num mid">75%</td>
+          </tr>
+          <tr>
+            <td>Noviembre <span class="pill y">intermedio</span></td>
+            <td class="num mid">3 / 4</td>
+            <td class="num">1</td>
+            <td class="num mid">75%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 5 — MODELOS
+══════════════════════════════════════════════ -->
+<div id="tab-modelos" class="tab-content">
+
+  <div class="section">
+    <div class="section-title">Top 5 modelos más vendidos — historial completo</div>
+    <div class="bars-wrap" style="margin-bottom:24px">
+      <div class="bar-row">
+        <div class="bar-label">Galaxy A07</div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%; background:linear-gradient(90deg,#63b3ed,#3182ce)"></div></div>
+        <div class="bar-val">41 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Spark Go 3</div>
+        <div class="bar-track"><div class="bar-fill" style="width:92.7%; background:linear-gradient(90deg,#68d391,#38a169)"></div></div>
+        <div class="bar-val">38 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Galaxy A16 4G</div>
+        <div class="bar-track"><div class="bar-fill" style="width:70.7%; background:linear-gradient(90deg,#63b3ed,#3182ce)"></div></div>
+        <div class="bar-val">29 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Spark 50</div>
+        <div class="bar-track"><div class="bar-fill" style="width:68.3%; background:linear-gradient(90deg,#68d391,#38a169)"></div></div>
+        <div class="bar-val">28 ventas</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Galaxy A17 4G</div>
+        <div class="bar-track"><div class="bar-fill" style="width:53.7%; background:linear-gradient(90deg,#63b3ed,#3182ce)"></div></div>
+        <div class="bar-val">22 ventas</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Modelo</th>
+            <th>Marca</th>
+            <th style="text-align:right">Ventas</th>
+            <th style="text-align:right">Monto total</th>
+            <th style="text-align:right">% del total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:#f6e05e">1</td>
+            <td><strong>Galaxy A07</strong></td>
+            <td style="color:#63b3ed">Samsung</td>
+            <td class="num">41</td>
+            <td class="money">$149,135</td>
+            <td class="num">11.5%</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">2</td>
+            <td><strong>Spark Go 3</strong></td>
+            <td style="color:#68d391">Tecno</td>
+            <td class="num">38</td>
+            <td class="money">$163,424</td>
+            <td class="num">10.7%</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">3</td>
+            <td><strong>Galaxy A16 4G</strong></td>
+            <td style="color:#63b3ed">Samsung</td>
+            <td class="num">29</td>
+            <td class="money">$137,250</td>
+            <td class="num">8.1%</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">4</td>
+            <td><strong>Spark 50</strong></td>
+            <td style="color:#68d391">Tecno</td>
+            <td class="num">28</td>
+            <td class="money">$149,823</td>
+            <td class="num">7.9%</td>
+          </tr>
+          <tr>
+            <td style="color:#a0aec0">5</td>
+            <td><strong>Galaxy A17 4G</strong></td>
+            <td style="color:#63b3ed">Samsung</td>
+            <td class="num">22</td>
+            <td class="money">$118,648</td>
+            <td class="num">6.2%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="kpi blue">
+      <div class="label">Top 5 = % del total</div>
+      <div class="value">44.4%</div>
+      <div class="sub">del portafolio total de ventas</div>
+    </div>
+    <div class="kpi green">
+      <div class="label">Marcas dominantes</div>
+      <div class="value" style="font-size:1.1rem">Samsung · Tecno</div>
+      <div class="sub">intercaladas en el top 5</div>
+    </div>
+  </div>
+
+  <div class="insight info" style="margin-top:16px">
+    <strong>Portafolio diversificado:</strong> Los top 5 modelos representan el 44% de ventas, con Samsung Galaxy y Tecno Spark alternándose. No hay dependencia de un solo modelo — el mercado acepta ambas marcas de forma equitativa.
+  </div>
+
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
